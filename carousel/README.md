@@ -12,6 +12,8 @@ order, from 1 up. That is the whole rule.
 - **Format**: every photo is shown in the same 4:5 portrait frame (like an Instagram portrait post), cropped from the
   centre, so portrait, square and landscape photos all work. Best result: a 4:5 portrait photo with no text on it.
 - From an iPhone, share the photo as JPEG (a `.HEIC` file is not shown).
+- `list.json` is written by Claude when photos are published; never edit it. If you add a photo yourself on GitHub, keep the
+  numbering going (the next number) and it appears anyway.
 - Photos appear on the site a minute or two after the upload.
 
 | Folder | Service |
