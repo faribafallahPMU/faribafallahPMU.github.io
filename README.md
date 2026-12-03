@@ -66,6 +66,15 @@ One-time key setup (optional, run in the terminal, then add the printed line to 
 mkdir -p ~/.ssh && chmod 700 ~/.ssh && ssh-keygen -t ed25519 -N "" -C "fariba-website" -f ~/.ssh/id_ed25519_github && printf '\nHost github.com\n  IdentityFile ~/.ssh/id_ed25519_github\n  IdentitiesOnly yes\n' >> ~/.ssh/config && ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null && cat ~/.ssh/id_ed25519_github.pub
 ```
 
+## Special offer (banner + struck-through prices)
+
+Everything about the offer lives in one place in `index.html`: `SITE.offer`. `on: true` shows the gold banner at the
+top, a "Special offer" tag on each listed service, the old price struck through in red and the new price, in the
+service block and in the price list; the WhatsApp messages of those services mention the offer price. To end the
+offer, set `on: false` (or ask me): banner, tags and old prices disappear together and the normal prices come
+back. To change the offer, edit `text` / `short` (banner wording), `book.msg` (the banner's WhatsApp message) and
+`items` (service id, price-list row name, old and new price).
+
 ## Security and privacy (checked 24 Nov 2026)
 
 - The site is static: no forms, no login, no cookies, no database. Nothing to hack on the page itself; the only
