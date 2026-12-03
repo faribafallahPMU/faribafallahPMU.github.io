@@ -168,18 +168,11 @@ details li b{display:block;color:var(--ink);font-weight:500}
 .review footer span{color:var(--muted);font-size:12px}
 .avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1b1507;display:grid;place-items:center;font-family:var(--serif);font-size:18px;flex:none}
 
-/* special offer: card above the title, tag, struck-through price */
-.offer-card{position:relative;display:block;margin:0 0 28px;padding:18px 22px 20px;border:1px solid rgba(210,176,111,.5);border-radius:18px;background:linear-gradient(135deg,rgba(210,176,111,.16),rgba(210,176,111,.05) 45%,rgba(22,19,16,0) 80%),#161310;box-shadow:0 24px 60px -28px rgba(210,176,111,.5)}
-.offer-card::before,.offer-card::after{content:"";position:absolute;width:26px;height:26px;pointer-events:none}
-.offer-card::before{top:-7px;left:-7px;border-top:1px solid var(--gold);border-left:1px solid var(--gold)}
-.offer-card::after{bottom:-7px;right:-7px;border-bottom:1px solid var(--gold);border-right:1px solid var(--gold)}
+/* special offer: one line above the title, tag, struck-through price */
+.offer-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 22px;font-family:var(--serif);font-size:clamp(19px,5vw,23px);line-height:1.3;color:var(--ink);text-shadow:0 1px 14px rgba(14,13,12,.9)}
+.offer-line a{color:var(--gold2);border-bottom:1px solid rgba(210,176,111,.55);padding-bottom:1px}
 .offer-pill,.tag-offer{display:inline-block;font-family:var(--sans);font-size:10px;letter-spacing:.22em;text-transform:uppercase;font-weight:600;color:#1b1507;background:linear-gradient(135deg,var(--gold2),var(--gold));padding:5px 11px;border-radius:999px;white-space:nowrap}
-.offer-title{font-family:var(--serif);font-size:clamp(23px,6vw,28px);line-height:1.15;color:var(--ink);margin-top:12px}
-.offer-price{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-top:6px}
-.offer-price .now{font-family:var(--serif);font-size:clamp(32px,8.5vw,40px);color:var(--gold2);line-height:1.05}
-.offer-price .was{font-size:15px}
-.offer-link{display:inline-block;margin-top:12px;color:var(--gold2);font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;border-bottom:1px solid rgba(210,176,111,.5);padding-bottom:3px}
-@media(min-width:900px){.offer-card{display:inline-block;min-width:360px;margin-bottom:34px}}
+@media(min-width:900px){.offer-line{margin-bottom:30px}}
 .tag-offer{vertical-align:middle;margin-left:10px;position:relative;top:-3px}
 .was{color:#e0564f;text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#e0564f;font-weight:400}
 .price .was{font-size:17px;margin-right:9px}
@@ -386,14 +379,12 @@ const SITE = {
   // Visits and WhatsApp clicks. Both empty = nothing is loaded. Fill ONE of them and the counting starts:
   // umami: the "Website ID" from cloud.umami.is (free, no cookies) · ga4: the "Measurement ID" from Google Analytics, like "G-XXXXXXXXXX"
   analytics: { umami: "278d686d-1370-49c8-b882-20dd65930c88", ga4: "" },
-  // SPECIAL OFFER. on: true shows the offer card above the big title, a gold tag on each service below, the old price
-  // struck through in red and the new price. on: false removes all of it at once and the normal prices come back.
+  // SPECIAL OFFER. on: true shows one line above the big title (no price there), a gold tag on each service below,
+  // the old price struck through in red and the new price. on: false removes all of it at once and the normal prices come back.
   offer: {
     on: true,
     label: "Special offer",
-    title: "Lip blush · Brow cover-up",
-    now: "AED 1,500", was: "AED 1,800",
-    book: { label: "Book now", msg: "Hi Fariba! I'd like to book the special offer: lip blush or brow cover-up at AED 1,500 ✨" },
+    line: "for <a href=\"#lip-blush\">lip blush</a> and <a href=\"#cover-up\">brow cover-up</a>",   // the words link to each service
     items: [
       { id: "lip-blush", row: "Lip blush", was: "AED 1,800", now: "AED 1,500" },
       { id: "cover-up", row: "Microblading cover-up", was: "AED 1,800", now: "AED 1,500" } ]
@@ -553,14 +544,12 @@ document.getElementById("categories").innerHTML = SITE.categories.map((c, i) =>
   '<section class="cat" id="' + c.id + '"><div class="wrap"><h2 class="sr-only">' + c.title + '</h2>' +
   c.services.map(serviceHTML).join("") + '</div></section>').join("");
 
-/* special offer card above the title */
+/* special offer line above the title */
 if (offer) {
-  const card = document.getElementById("offer");
-  card.className = "offer-card";
-  card.innerHTML = '<span class="offer-pill">' + offer.label + '</span><p class="offer-title">' + offer.title + '</p>' +
-    '<p class="offer-price"><span class="now">' + offer.now + '</span><s class="was">' + offer.was + '</s></p>' +
-    (offer.book ? '<a class="offer-link" href="' + wa(offer.book.msg) + '" target="_blank" rel="noopener">' + offer.book.label + ' →</a>' : '');
-  card.hidden = false;
+  const line = document.getElementById("offer");
+  line.className = "offer-line";
+  line.innerHTML = '<span class="offer-pill">' + offer.label + '</span><span>' + offer.line + '</span>';
+  line.hidden = false;
 }
 
 /* price list */
@@ -659,7 +648,7 @@ if (an.ga4) {
 if (an.umami || an.ga4) document.addEventListener("click", e => {
   const a = e.target.closest('a[href^="https://wa.me/"]'); if (!a) return;
   const svc = a.closest(".svc"), row = a.closest(".row");
-  const from = svc ? svc.id : row ? row.querySelector(".nm").textContent.trim() : a.classList.contains("fab") ? "floating button" : a.closest(".offer-card") ? "offer card" : a.closest("#contact") ? "booking block" : "page";
+  const from = svc ? svc.id : row ? row.querySelector(".nm").textContent.trim() : a.classList.contains("fab") ? "floating button" : a.closest("#contact") ? "booking block" : "page";
   if (window.umami) umami.track("whatsapp-click", { from });
   if (window.gtag && an.ga4) gtag("event", "whatsapp_click", { from });
 });
