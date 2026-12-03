@@ -68,11 +68,11 @@ mkdir -p ~/.ssh && chmod 700 ~/.ssh && ssh-keygen -t ed25519 -N "" -C "fariba-we
 
 ## Special offer (banner + struck-through prices)
 
-Everything about the offer lives in one place in `index.html`: `SITE.offer`. `on: true` shows the gold banner at the
-top, a "Special offer" tag on each listed service, the old price struck through in red and the new price, in the
+Everything about the offer lives in one place in `index.html`: `SITE.offer`. `on: true` shows the gold offer card above the
+big title, a "Special offer" tag on each listed service, the old price struck through in red and the new price, in the
 service block and in the price list; the WhatsApp messages of those services mention the offer price. To end the
-offer, set `on: false` (or ask me): banner, tags and old prices disappear together and the normal prices come
-back. To change the offer, edit `text` / `short` (banner wording), `book.msg` (the banner's WhatsApp message) and
+offer, set `on: false` (or ask me): card, tags and old prices disappear together and the normal prices come
+back. To change the offer, edit `title`, `now`, `was` (card wording), `book.msg` (the card's WhatsApp message) and
 `items` (service id, price-list row name, old and new price).
 
 ## Security and privacy (checked 24 Nov 2026)
