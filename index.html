@@ -385,12 +385,12 @@ const SITE = {
   // SPECIAL OFFER. on: true shows one line above the big title (no price there), a gold tag on each service below,
   // the old price struck through in red and the new price. on: false removes all of it at once and the normal prices come back.
   offer: {
-    on: true,
+    on: false,
     label: "Special offer",
     line: "for <a href=\"#lip-blush\">lip blush</a> and <a href=\"#cover-up\">brow cover-up</a>",   // the words link to each service
     items: [
-      { id: "lip-blush", row: "Lip blush", was: "AED 1,800", now: "AED 1,500" },
-      { id: "cover-up", row: "Microblading cover-up", was: "AED 1,800", now: "AED 1,500" } ]
+      { id: "lip-blush", row: "Lip blush", was: "AED 2,100", now: "AED 1,500" },
+      { id: "cover-up", row: "Microblading cover-up", was: "AED 2,100", now: "AED 1,500" } ]
   },
   // Real client reviews. Empty = the whole reviews section is hidden. Format: { name: "Sarah M.", text: "…", source: "Instagram" }
   reviews: [],
@@ -408,7 +408,7 @@ const SITE = {
             { t: "Lasts about 1.5 years", d: "Mineral pigments for soft, long-lasting colour." },
             { t: "Painless", d: "A calm, comfortable session from start to finish." },
             { t: "No swelling", d: "Your lips keep their natural size and shape." } ],
-          price: { amount: "AED 1,800", note: "Mineral pigments" },
+          price: { amount: "AED 2,100", note: "Mineral pigments" },
           book: { label: "Book lip blush", msg: "Hi Fariba! I want to book lip blush 💋" } }
       ] },
     { id: "brows", title: "Brows", intro: "Hair strokes drawn by hand, mineral pigments, and a shape measured for your face. From a first nanoblading to the cover-up of old work.",
@@ -425,7 +425,7 @@ const SITE = {
             { t: "Lasts 1 to 1.5 years", d: "Thanks to mineral pigments, depending on your skin type." },
             { t: "Soft, never dark", d: "Mineral pigments fade gradually after some months, so you won't need removal in the future." },
             { t: "About one hour", d: "for a cover-up session." } ],
-          price: { amount: "AED 1,800", note: "Old or discoloured brows · about 1 hour" },
+          price: { amount: "AED 2,100", note: "Old or discoloured brows · about 1 hour" },
           notice: { title: "Please send a photo before booking", text: "A cover-up isn't possible for everyone, so a clear photo of your brows is needed first. I'll check it personally and tell you what we can do.", label: "Send a photo on WhatsApp", msg: "Hi Fariba! I want to book a brow cover-up. Here is a photo of my brows 📸" } },
         { id: "microblading", name: "Microblading", lead: "The most natural way to fuller, defined brows.",
           photos: "carousel/microblading",
@@ -495,9 +495,9 @@ const SITE = {
   ],
   priceList: [
     { group: "Lips", items: [
-      { name: "Lip blush", price: "1,800", msg: "Hi Fariba! I want to book lip blush 💋" } ] },
+      { name: "Lip blush", price: "2,100", msg: "Hi Fariba! I want to book lip blush 💋" } ] },
     { group: "Brows", items: [
-      { name: "Microblading cover-up", price: "1,800", msg: "Hi Fariba! I want to book a brow cover-up 🪄" },
+      { name: "Microblading cover-up", price: "2,100", msg: "Hi Fariba! I want to book a brow cover-up 🪄" },
       { name: "New microblading", price: "1,350", msg: "Hi Fariba! I want to book new microblading ✨" },
       { name: "Nanoblading", price: "1,350", msg: "Hi Fariba! I want to book nanoblading 🪶" },
       { name: "Powder brows", price: "2,000", msg: "Hi Fariba! I want to book powder brows 🤎" },
