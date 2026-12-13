@@ -103,7 +103,7 @@ window.SITE = {
         { t: "Only the gaps are filled", d: "Strokes are placed only in the empty areas, in the direction your hair grows, so the result looks completely natural." },
         { t: "Gentle on your skin", d: "Every stroke is made with great precision and care. In most cases, depending on your skin type, there is no bleeding." },
         { t: "Lasts 1 to 1.5 years", d: "Mineral pigments keep the colour true; how long it lasts depends on your skin." } ],
-      price: { amount: "AED 1,500" },
+      price: { amount: "AED 1,800" },
       book: { label: "Book microblading", msg: "Hi Fariba! I want to book new microblading ✨" } },
 
     { id: "nanoblading", cat: "brows", size: "full", name: "Nanoblading",
@@ -117,7 +117,7 @@ window.SITE = {
         { t: "Fewer strokes", d: "Fewer strokes are added than with microblading, just enough to define your brows." },
         { t: "Very superficial", d: "The work stays close to the surface of the skin, so it lasts a shorter time than microblading." },
         { t: "Ideal for first-timers", d: "Perfect if it's your first time, or if your brows have only a few gaps." } ],
-      price: { amount: "AED 1,500" },
+      price: { amount: "AED 1,800" },
       book: { label: "Book nanoblading", msg: "Hi Fariba! I want to book nanoblading 🪶" } },
 
     { id: "powder-brows", cat: "brows", size: "compact", name: "Powder brows",
@@ -185,8 +185,8 @@ window.SITE = {
       { name: "Lip blush", price: "2,100", msg: "Hi Fariba! I want to book lip blush 💋" } ] },
     { group: "Brows", items: [
       { name: "Microblading cover-up", price: "2,100", msg: "Hi Fariba! I want to book a brow cover-up 🪄" },
-      { name: "New microblading", price: "1,500", msg: "Hi Fariba! I want to book new microblading ✨" },
-      { name: "Nanoblading", price: "1,500", msg: "Hi Fariba! I want to book nanoblading 🪶" },
+      { name: "New microblading", price: "1,800", msg: "Hi Fariba! I want to book new microblading ✨" },
+      { name: "Nanoblading", price: "1,800", msg: "Hi Fariba! I want to book nanoblading 🪶" },
       { name: "Powder brows", price: "2,000", msg: "Hi Fariba! I want to book powder brows 🤎" },
       { name: "Brow lamination", price: "350", msg: "Hi Fariba! I want to book brow lamination 💫" },
       { name: "Brow shaping", price: "100", msg: "Hi Fariba! I want to book brow shaping ✂️" },
@@ -225,7 +225,7 @@ window.SITE = {
   // FAQ (the review copy is a-relire/FAQ.txt: change both, or ask Claude to copy your corrections here)
   faq: [
     { q: "How much does it cost?",
-      a: "Lip blush and brow cover-up are AED 2,100. New microblading and nanoblading are AED 1,500, powder brows AED 2,000, and lash line AED 1,200 per line. Every price is listed in the <a href=\"#prices\">Prices</a> section." },
+      a: "Lip blush and brow cover-up are AED 2,100. New microblading and nanoblading are AED 1,800, powder brows AED 2,000, and lash line AED 1,200 per line. Every price is listed in the <a href=\"#prices\">Prices</a> section." },
     { q: "Does it hurt?",
       a: "Most of my clients tell me they felt little to no pain. I work gently and take my time, so the session stays calm and comfortable from start to finish." },
     { q: "How long does it last?",
