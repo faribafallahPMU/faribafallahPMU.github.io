@@ -764,17 +764,26 @@
     });
   }
 
-  /* ----- intro: hair strokes draw a brow, the name appears, the curtain lifts (first visit of the session) ----- */
-  function browStrokes() {
-    const LOW = [[40, 98], [120, 80], [235, 64], [336, 88]];   // lower edge of the brow
-    const TOP = [[32, 70], [120, 38], [250, 6], [340, 84]];    // upper edge
+  /* ----- intro (first visit of the session): over a closed eye, a hand holding a microblading pen draws the brow
+           hair by hair, the name appears, the curtain lifts. Everything is drawn here, in lines, no image file. ----- */
+  function introScene(svg) {
+    const f = v => String(Math.round(v * 10) / 10);
+    const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    const inOut = t => 0.5 - Math.cos(Math.PI * t) / 2;
+    const out3 = t => 1 - Math.pow(1 - t, 3);
+    const in3 = t => t * t * t;
     const bz = (P, t) => {
       const u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
       return [a * P[0][0] + b * P[1][0] + c * P[2][0] + d * P[3][0], a * P[0][1] + b * P[1][1] + c * P[2][1] + d * P[3][1]];
     };
+    const cs = getComputedStyle(root), col = (n, d) => cs.getPropertyValue(n).trim() || d;
+    const LINE = col("--cream", "#efe6da"), GOLD = col("--champ", "#c9a46a"), BG = col("--esp", "#1b1512"), HAIR = col("--rose-l", "#e2b3a8");
+
+    /* the brow: the same hair strokes as before (same seed), each with its points to follow the blade */
+    const LOW = [[40, 98], [120, 80], [235, 64], [336, 88]];   // lower edge of the brow
+    const TOP = [[32, 70], [120, 38], [250, 6], [340, 84]];    // upper edge
     let seed = 11;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    const f = v => v.toFixed(1);
     const hairs = [];
     const hair = (t, reach) => {
       const b = bz(LOW, t);
@@ -784,19 +793,164 @@
       const e = [b[0] + (top[0] - b[0]) * k, b[1] + (top[1] - b[1]) * k];
       const dx = e[0] - b[0], dy = e[1] - b[1], len = Math.hypot(dx, dy) || 1, bend = len * (0.12 + rnd() * 0.1);
       const c = [(b[0] + e[0]) / 2 + (dy / len) * bend, (b[1] + e[1]) / 2 - (dx / len) * bend];
-      hairs.push({ t, d: `M${f(b[0])} ${f(b[1])}Q${f(c[0])} ${f(c[1])} ${f(e[0])} ${f(e[1])}` });
+      const pts = [], acc = [0];
+      for (let i = 0; i <= 16; i++) { const s = i / 16, u = 1 - s; pts.push([u * u * b[0] + 2 * u * s * c[0] + s * s * e[0], u * u * b[1] + 2 * u * s * c[1] + s * s * e[1]]); }
+      for (let i = 1; i <= 16; i++) acc.push(acc[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+      hairs.push({ t, long: reach === 1, b, e, pts, acc, d: `M${f(b[0])} ${f(b[1])}Q${f(c[0])} ${f(c[1])} ${f(e[0])} ${f(e[1])}` });
     };
     for (let i = 0; i < 26; i++) hair(clamp((i + 0.5) / 26 + (rnd() - 0.5) * 0.02, 0, 0.97), 1);
     for (let i = 0; i < 12; i++) hair(0.04 + (i / 12) * 0.7 + rnd() * 0.02, 0.6);
     hairs.sort((a, b) => a.t - b.t);
-    return hairs.map((h, i) => `<path pathLength="1" style="--k:${i}" d="${h.d}"/>`).join("");
+    const along = (h, p) => {                                    // the point at a share p of a hair's length
+      const s = p * h.acc[16];
+      let i = 1;
+      while (i < 16 && h.acc[i] < s) i++;
+      return lerp(h.pts[i - 1], h.pts[i], clamp((s - h.acc[i - 1]) / ((h.acc[i] - h.acc[i - 1]) || 1), 0, 1));
+    };
+
+    /* timing (ms): the hand comes in, the pen flicks every other long hair, the others grow in just behind it */
+    const IN = 420, DRAW = 72, HOP = 36, CYCLE = DRAW + HOP, OUT = 480, SIZE = 1.3;
+    const hero = hairs.filter(h => h.long).filter((h, i) => i % 2 === 0);
+    hero.forEach((h, i) => { h.hero = true; h.at = IN + i * CYCLE; });
+    const DONE = IN + hero.length * CYCLE - HOP;
+    hairs.forEach(h => {
+      if (h.hero) return;
+      let i = 0;
+      while (i < hero.length - 1 && hero[i + 1].t <= h.t) i++;
+      h.at = IN + i * CYCLE + DRAW * 0.7 + (h.long ? 20 : 70);
+    });
+
+    /* the hand, drawn as seen on screen: blade at 0,0, pen going up-right; fingers are rounded tubes through their joints */
+    const spline = (P, n, closed) => {                           // a smooth line through the points (Catmull-Rom)
+      const N = P.length, out = [], get = i => (closed ? P[(i + N) % N] : P[clamp(i, 0, N - 1)]);
+      for (let i = 0; i < (closed ? N : N - 1); i++) {
+        const p0 = get(i - 1), p1 = get(i), p2 = get(i + 1), p3 = get(i + 2);
+        for (let k = 0; k < n; k++) {
+          const t = k / n, t2 = t * t, t3 = t2 * t;
+          const c = j => 0.5 * (2 * p1[j] + (p2[j] - p0[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (3 * p1[j] - p0[j] - 3 * p2[j] + p3[j]) * t3);
+          out.push([c(0), c(1), i, t]);
+        }
+      }
+      if (!closed) out.push([P[N - 1][0], P[N - 1][1], N - 2, 1]);
+      return out;
+    };
+    const blob = P => "M" + spline(P, 6, true).map(p => f(p[0]) + " " + f(p[1])).join("L") + "Z";
+    const tube = (P, R) => {
+      const pts = spline(P, 8, false), A = [], B = [];
+      pts.forEach((p, k) => {
+        const a = pts[Math.max(0, k - 1)], b = pts[Math.min(pts.length - 1, k + 1)];
+        const r = R[p[2]] + (R[p[2] + 1] - R[p[2]]) * p[3] * p[3] * (3 - 2 * p[3]);
+        let tx = b[0] - a[0], ty = b[1] - a[1];
+        const m = Math.hypot(tx, ty) || 1;
+        tx /= m; ty /= m;
+        A.push(f(p[0] - ty * r) + " " + f(p[1] + tx * r));
+        B.unshift(f(p[0] + ty * r) + " " + f(p[1] - tx * r));
+      });
+      const r0 = f(R[0]), r1 = f(R[R.length - 1]);
+      return `M${A.join("L")}A${r1} ${r1} 0 0 0 ${B.join("L")}A${r0} ${r0} 0 0 0 ${A[0]}Z`;
+    };
+    const back = [                                               // behind the pen: back of the hand, index finger, middle finger
+      blob([[58, -66], [95, -72], [140, -70], [178, -58], [186, -22], [146, -8], [104, -2], [72, 2], [50, -12], [46, -44]]),
+      tube([[7.4, -31.5], [11.2, -41.9], [14.9, -52.2], [16.1, -64.7], [17.2, -77.1], [37, -69.9], [56.7, -62.7]], [6.1, 6.3, 6.5, 6.9, 7.3, 8, 8.8]),
+      tube([[22, -11.4], [35.6, -26.4], [59.5, -29.1], [73.4, -52.4]], [6.2, 6.8, 7.6, 8.6])
+    ];
+    const thumb = tube([[24, -42], [44, -38.5], [66, -34], [100, -48], [140, -58]], [8.6, 9, 10.6, 13.5, 16]);   // in front of the pen
+    let knurl = "";
+    for (let x = 24; x < 79; x += 3.2) knurl += `M${f(x)} -5l2.6 10`;
+    // each shape twice: a wide outline, then a fill on top, so only the outer contour of the hand shows
+    const handSvg =
+      `<defs>` +
+        `<radialGradient id="intro-fg" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(28 -45) rotate(-55) scale(150 85)"><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>` +
+        `<mask id="intro-fm" maskUnits="userSpaceOnUse" x="-60" y="-260" width="320" height="300"><rect x="-60" y="-260" width="320" height="300" fill="url(#intro-fg)"/></mask>` +
+        `<g id="intro-hb">${back.map(d => `<path d="${d}"/>`).join("")}</g>` +
+        `<path id="intro-ht" d="${thumb}"/>` +
+      `</defs>` +
+      `<g mask="url(#intro-fm)" stroke-linejoin="round" stroke-linecap="round">` +
+        `<use href="#intro-hb" fill="none" stroke="${LINE}" stroke-opacity=".88" stroke-width="2.6"/><use href="#intro-hb" fill="${BG}"/>` +
+        `<g fill="${BG}" stroke="${GOLD}" stroke-width="1.2" transform="rotate(-55)">` +   // the microblading pen
+          `<path d="M78 -4.5H247A4.5 4.5 0 0 1 247 4.5H78Z"/>` +
+          `<rect x="22" y="-5" width="58" height="10" rx="1.6"/>` +
+          `<path d="M16 -4.2H22V4.2H16Z"/>` +
+          `<path d="M16 -3.4L5 -1.4V1.4L16 3.4Z"/>` +
+          `<path d="M5.4 -1.7L-.5 .3L.4 1.6L5.4 1.7Z" fill="${GOLD}"/>` +
+          `<path d="${knurl}" stroke-width=".6" opacity=".55"/>` +
+          `<path d="M84 -2.1H240" stroke-width=".8" opacity=".35"/>` +
+        `</g>` +
+        `<use href="#intro-ht" fill="none" stroke="${LINE}" stroke-opacity=".88" stroke-width="2.6"/><use href="#intro-ht" fill="${BG}"/>` +
+        `<path d="M20 -45.8C21 -50.6 29.6 -52 33.6 -48.2M3.1 -32C3.6 -35.6 4.6 -38.8 6.1 -41.5" fill="none" stroke="${LINE}" stroke-width="1" opacity=".8"/>` +   // nails
+      `</g>`;
+
+    /* a closed eye under the brow, as when the client lies down */
+    const lid = [[92, 147], [140, 171], [236, 173], [292, 139]];
+    let lashes = "";
+    for (let i = 0; i < 11; i++) {
+      const t = 0.2 + i * 0.075, p = bz(lid, t), q = bz(lid, t + 0.01);
+      const m = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, tx = (q[0] - p[0]) / m, ty = (q[1] - p[1]) / m;
+      const L = 7 + i * 0.9, lean = 0.25 + i * 0.05;
+      lashes += `M${f(p[0])} ${f(p[1])}Q${f(p[0] - ty * L * 0.6)} ${f(p[1] + tx * L * 0.6)} ${f(p[0] + (tx * lean - ty) * L)} ${f(p[1] + (tx + ty * lean) * L)}`;
+    }
+
+    svg.innerHTML =
+      `<g fill="none" stroke="${LINE}" stroke-linecap="round">` +
+        `<path class="intro-eye" pathLength="1" stroke-width="1.3" d="M92 147C140 171 236 173 292 139"/>` +
+        `<path class="intro-eye" pathLength="1" stroke-width="1" opacity=".55" d="M104 126C158 112 238 111 284 123"/>` +
+        `<path class="intro-eye" pathLength="1" stroke-width="1" d="${lashes}"/>` +
+      `</g>` +
+      `<g fill="none" stroke="${HAIR}" stroke-width="1.5" stroke-linecap="round">` +
+        hairs.map(h => `<path class="intro-hair" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" visibility="hidden" d="${h.d}"/>`).join("") +
+      `</g>` +
+      `<g class="intro-hand" opacity="0">${handSvg}</g>`;
+    const eyeEls = svg.querySelectorAll(".intro-eye"), hairEls = svg.querySelectorAll(".intro-hair"), handEl = svg.querySelector(".intro-hand");
+    const AX = [0.574, -0.819];                                  // the pen's direction on screen
+    const last = hero[hero.length - 1];
+
+    function at(T) {
+      eyeEls.forEach((p, i) => {                                 // the eye draws itself while the hand comes in
+        const k = out3(clamp((T - i * 90) / 520, 0, 1));
+        p.setAttribute("stroke-dasharray", "1");
+        p.setAttribute("stroke-dashoffset", (1 - k).toFixed(3));
+        p.setAttribute("visibility", k > 0 ? "visible" : "hidden");
+      });
+      hairs.forEach((h, i) => {
+        const k = h.hero ? inOut(clamp((T - h.at) / DRAW, 0, 1)) : out3(clamp((T - h.at) / 300, 0, 1));
+        hairEls[i].setAttribute("stroke-dashoffset", (1 - k).toFixed(3));
+        hairEls[i].setAttribute("visibility", k > 0 ? "visible" : "hidden");   // a dash of length 0 would still show a dot
+      });
+      let tip, rot = 0, lift = 0, op = 1;
+      if (T < IN) {                                              // the hand glides in
+        const k = out3(clamp(T / IN, 0, 1));
+        tip = lerp([hero[0].b[0] + 190, hero[0].b[1] - 240], hero[0].b, k);
+        rot = -8 * (1 - k);
+        op = clamp(T / 180, 0, 1);
+      } else if (T < DONE) {                                     // flick a hair, lift, move to the next one
+        const i = Math.min(hero.length - 1, Math.floor((T - IN) / CYCLE)), u = T - IN - i * CYCLE;
+        if (u < DRAW || i === hero.length - 1) {
+          const p = inOut(clamp(u / DRAW, 0, 1));
+          tip = along(hero[i], p);
+          rot = 3 * (p - 0.5);
+        } else {
+          const v = (u - DRAW) / HOP;
+          tip = lerp(hero[i].e, hero[i + 1].b, inOut(v));
+          lift = Math.sin(Math.PI * v);
+          rot = 1.5 - 3 * inOut(v);
+        }
+      } else {                                                   // the hand leaves
+        const k = clamp((T - DONE) / OUT, 0, 1);
+        tip = lerp(last.e, [last.e[0] + 200, last.e[1] - 240], in3(k));
+        rot = 7 * k;
+        op = 1 - clamp((k - 0.35) / 0.65, 0, 1);
+      }
+      handEl.setAttribute("transform", `translate(${f(tip[0] + AX[0] * 7 * lift)} ${f(tip[1] + AX[1] * 7 * lift)}) rotate(${f(rot)}) scale(${(SIZE * (1 + 0.03 * lift)).toFixed(3)})`);
+      handEl.setAttribute("opacity", op.toFixed(2));
+    }
+    return { at, name: IN + (DONE - IN) * 0.6, curtain: DONE + 200, end: DONE + OUT };
   }
 
   function runIntro(done) {
     const el = $("#intro");
     if (!el || !root.classList.contains("intro-on")) { done(); return; }
-    $("#intro-brow").innerHTML = browStrokes();
-    let over = false;
+    const scene = introScene($("#intro-brow"));
+    let over = false, t0 = 0;
     const finish = () => {
       if (over) return;
       over = true;
@@ -804,9 +958,18 @@
       done();
       setTimeout(() => { root.classList.remove("intro-on"); el.remove(); }, 1050);
     };
-    nextFrame(() => el.classList.add("run"));
-    const t = setTimeout(finish, 1450);
-    el.addEventListener("pointerdown", () => { clearTimeout(t); finish(); }, { once: true });   // a tap skips it
+    const tick = now => {
+      if (!t0) t0 = now;
+      const T = now - t0;
+      scene.at(T);
+      if (T >= scene.name) el.classList.add("named");
+      if (T >= scene.curtain) finish();
+      if (T < scene.end && el.isConnected) requestAnimationFrame(tick);
+    };
+    scene.at(0);
+    requestAnimationFrame(tick);
+    setTimeout(finish, scene.curtain + 700);                     // safety: if frames are paused, open the curtain anyway
+    el.addEventListener("pointerdown", finish, { once: true });  // a tap skips it
   }
 
   /* ----- visits and WhatsApp clicks: only on the real site (https), never when opened from the Mac ----- */
