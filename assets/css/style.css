@@ -94,17 +94,14 @@ em { font-style: italic; }
 
 /* ---------- 6. Intro (first visit of the session) ---------- */
 .intro { display: none; }
-.js.intro-on .intro { display: grid; position: fixed; inset: 0; z-index: 100; place-items: center; background: var(--esp); color: var(--cream); clip-path: inset(0 0 0 0); animation: intro-failsafe .01s 3.4s forwards; }
+.js.intro-on .intro { display: grid; position: fixed; inset: 0; z-index: 100; place-items: center; background: var(--esp); color: var(--cream); clip-path: inset(0 0 0 0); animation: intro-failsafe .01s 4.4s forwards; }
 .intro.out { clip-path: inset(0 0 100% 0); transition: clip-path 1s var(--ease-io); }
 .intro-in { display: grid; justify-items: center; transition: transform 1s var(--ease-io), opacity .6s; }
 .intro.out .intro-in { transform: translateY(-60px); opacity: 0; }
-.intro-brow { width: min(62vw, 300px); height: auto; overflow: visible; }
-.intro-brow path { fill: none; stroke: var(--rose-l); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
-.intro.run .intro-brow path { animation: draw .5s var(--ease) forwards; animation-delay: calc(var(--k) * 13ms); }
-.intro-name { margin-top: 16px; font-family: var(--serif); font-size: 30px; letter-spacing: .01em; opacity: 0; transform: translateY(12px); transition: opacity .7s .4s, transform .9s var(--ease) .4s; }
+.intro-brow { width: min(70vw, 330px); height: auto; overflow: visible; }   /* the drawing is made in main.js */
+.intro-name { margin-top: 18px; font-family: var(--serif); font-size: 30px; letter-spacing: .01em; opacity: 0; transform: translateY(12px); transition: opacity .8s, transform 1s var(--ease); }
 .intro-name em { color: var(--rose-l); }
-.intro.run .intro-name { opacity: 1; transform: none; }
-@keyframes draw { from { opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
+.intro.named .intro-name { opacity: 1; transform: none; }
 @keyframes intro-failsafe { to { visibility: hidden; opacity: 0; } }
 
 /* ---------- 7. Header and menu ---------- */
